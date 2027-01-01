@@ -404,14 +404,7 @@ useEffect(() => {
                     onChange={(e) => setCopyTarget(e.target.value)}
                     className="w-full p-3 border border-slate-200 dark:border-gray-600 rounded-xl text-sm bg-white dark:bg-gray-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:focus:border-orange-400 outline-none transition"
                   >
-                    <option value="">Seleccionar destino</option>
-                    {['POZOBLANCO', 'FUERTEVENTURA', 'GRAN_CAPITAN']
-                      .filter(r => r !== currentRestaurant)
-                      .map(r => (
-                        <option key={r} value={r}>
-                          {r === 'POZOBLANCO' ? '🍽️ Pozoblanco' : r === 'FUERTEVENTURA' ? '🏖️ Fuerteventura' : '🏛️ Gran Capitán'}
-                        </option>
-                      ))}
+                    <option value="">Sin otras sedes activas (solo Jaén)</option>
                   </select>
                 </div>
                 <div className="flex gap-3 pt-2">

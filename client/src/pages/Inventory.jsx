@@ -907,16 +907,13 @@ const Inventory = () => {
               <div className="p-6">
                 <h2 id="modal-title-copy" className="text-xl font-bold text-slate-900 dark:text-white mb-4">📋 Copiar Producto</h2>
                 <p className="text-sm text-slate-500 dark:text-gray-300 mb-4">
-                  Copiarás <strong className="text-slate-700 dark:text-gray-200">{selectedProduct.name}</strong> a otro restaurante.
+                  La copia entre sedes está en espera: ahora solo está activa la sede de Jaén.
                 </p>
                 <div className="space-y-3">
                   <div>
                     <label htmlFor="copy-target" className="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-1">🏢 Restaurante destino</label>
                     <select id="copy-target" value={copyTarget} onChange={(e) => setCopyTarget(e.target.value)} className="w-full p-3 border border-slate-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:focus:border-orange-400 outline-none transition">
-                      <option value="">Seleccionar destino</option>
-                      {['POZOBLANCO', 'FUERTEVENTURA', 'GRAN_CAPITAN'].filter(r => r !== currentRestaurant).map(r => (
-                        <option key={r} value={r}>{r === 'POZOBLANCO' ? '🍽️ Pozoblanco' : r === 'FUERTEVENTURA' ? '🏖️ Fuerteventura' : '🏛️ Gran Capitán'}</option>
-                      ))}
+                      <option value="">Sin otras sedes activas (solo Jaén)</option>
                     </select>
                   </div>
                   <div className="flex gap-2 pt-2">

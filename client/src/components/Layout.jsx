@@ -61,9 +61,7 @@ const Layout = () => {
   };
 
   const restaurants = [
-    { id: 'POZOBLANCO', name: 'Pozoblanco', icon: '🍽️', color: 'orange' },
-    { id: 'FUERTEVENTURA', name: 'Fuerteventura', icon: '🏖️', color: 'blue' },
-    { id: 'GRAN_CAPITAN', name: 'Gran Capitán', icon: '🏛️', color: 'purple' }
+    { id: 'JAEN', name: 'Jaén', icon: '🫒', color: 'green' }
   ];
 
   const navigation = [

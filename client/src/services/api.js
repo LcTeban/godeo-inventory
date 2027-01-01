@@ -1,27 +1,45 @@
 import toast from 'react-hot-toast';
 
-const SUPABASE_URL = 'https://fshypzqmuyctllmbzdnh.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZzaHlwenFtdXljdGxsbWJ6ZG5oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0OTQ1NDMsImV4cCI6MjA5MzA3MDU0M30.m4c4A6J7K8JvGI69eHBpfUtGMMdD4jVGvfjz_NmQdHE';
+const API_URL = (import.meta.env.VITE_API_URL || 'https://godeo-inventory-api.lcteban.workers.dev')
+  .replace(/\/+$/, '');
 
 /**
- * Wrapper global para llamadas a la API REST de Supabase.
- * Maneja automáticamente errores HTTP y de red.
+ * Login contra la API propia (Cloudflare Worker).
+ * Devuelve { token, user } o lanza Error con el mensaje del servidor.
+ */
+export const loginRequest = async (email, password) => {
+  let response;
+  try {
+    response = await fetch(`${API_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+  } catch (e) {
+    throw new Error('Sin conexión a internet. Verifica tu red.');
+  }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || 'Credenciales inválidas');
+  }
+  return data;
+};
+
+/**
+ * Wrapper global para llamadas a la API de Godeo Inventory.
+ * Mantiene la firma histórica apiCall(table, method, data, filters) y el
+ * formato de filtros tipo PostgREST (eq., is.null, gte., select/order/limit),
+ * que el endpoint genérico /api/:tabla de la API entiende.
  */
 export const apiCall = async (table, method = 'GET', data = null, filters = {}) => {
-  const headers = {
-    'Content-Type': 'application/json',
-    'apikey': SUPABASE_KEY,
-    'Authorization': `Bearer ${SUPABASE_KEY}`
-  };
+  const token = localStorage.getItem('token');
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
 
-  let url = `${SUPABASE_URL}/rest/v1/${table}`;
+  let url = `${API_URL}/api/${table}`;
   const queryParams = new URLSearchParams();
 
   if (method !== 'POST') {
-    // Filtros PostgREST: cualquier clave distinta de las especiales se pasa
-    // tal cual (p. ej. id, restaurant, name, recipe_id, email, status, or).
-    // Antes había una lista cerrada y filtros como `name` o `recipe_id` se
-    // descartaban en silencio, devolviendo filas que no tocaban.
     const special = new Set(['select', 'order', 'limit', 'period']);
     for (const [key, value] of Object.entries(filters)) {
       if (special.has(key) || value === undefined || value === null) continue;
@@ -51,7 +69,6 @@ export const apiCall = async (table, method = 'GET', data = null, filters = {}) 
   try {
     const response = await fetch(url, config);
 
-    // Error 401: redirigir al login
     if (response.status === 401) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
@@ -60,24 +77,21 @@ export const apiCall = async (table, method = 'GET', data = null, filters = {}) 
       throw new Error('Sesión expirada. Inicia sesión nuevamente.');
     }
 
-    // Error 500: error genérico del servidor
     if (response.status >= 500) {
       toast.error('Error del servidor. Intenta nuevamente más tarde.');
       throw new Error('Error interno del servidor');
     }
 
-    // Error 400/403/404 etc.
     if (!response.ok) {
       let errorMsg = 'Error desconocido';
       try {
         const err = await response.json();
-        errorMsg = err.message || errorMsg;
+        errorMsg = err.error || err.message || errorMsg;
       } catch (e) {}
       toast.error(errorMsg);
       throw new Error(errorMsg);
     }
 
-    // Respuesta exitosa
     if (response.status === 204 || method === 'DELETE') return { success: true };
     try {
       return await response.json();
@@ -85,13 +99,15 @@ export const apiCall = async (table, method = 'GET', data = null, filters = {}) 
       return { success: true };
     }
   } catch (error) {
-    // Error de red (sin conexión)
     if (error.name === 'TypeError' && error.message === 'Failed to fetch') {
       toast.error('Sin conexión a internet. Verifica tu red.');
-    }
-    // Si no es un error que ya hayamos manejado, lo propagamos
-    if (!error.message.includes('Sesión expirada') && !error.message.includes('Error interno') && !error.message.includes('Error desconocido')) {
-      toast.error('Error de conexión');
+    } else if (
+      !error.message.includes('Sesión expirada') &&
+      !error.message.includes('Error interno')
+    ) {
+      // Los errores con mensaje del servidor ya mostraron su toast arriba;
+      // solo avisamos de nuevo si no fue uno de esos.
+      if (error.message === 'Error desconocido') toast.error('Error de conexión');
     }
     throw error;
   }
