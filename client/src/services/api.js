@@ -18,15 +18,18 @@ export const apiCall = async (table, method = 'GET', data = null, filters = {}) 
   const queryParams = new URLSearchParams();
 
   if (method !== 'POST') {
+    // Filtros PostgREST: cualquier clave distinta de las especiales se pasa
+    // tal cual (p. ej. id, restaurant, name, recipe_id, email, status, or).
+    // Antes había una lista cerrada y filtros como `name` o `recipe_id` se
+    // descartaban en silencio, devolviendo filas que no tocaban.
+    const special = new Set(['select', 'order', 'limit', 'period']);
+    for (const [key, value] of Object.entries(filters)) {
+      if (special.has(key) || value === undefined || value === null) continue;
+      queryParams.append(key, value);
+    }
     if (filters.select) queryParams.append('select', filters.select);
-    if (filters.id) queryParams.append('id', filters.id);
-    if (filters.restaurant) queryParams.append('restaurant', filters.restaurant);
-    if (filters.parent_id) queryParams.append('parent_id', filters.parent_id);
-    if (filters.email) queryParams.append('email', filters.email);
-    if (filters.status) queryParams.append('status', filters.status);
     if (filters.order) queryParams.append('order', filters.order);
     if (filters.limit) queryParams.append('limit', filters.limit);
-    if (filters.or) queryParams.append('or', filters.or);
     if (filters.period && filters.period !== 'all') {
       const now = new Date();
       let dateFilter = '';

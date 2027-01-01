@@ -1,0 +1,11 @@
+# Dependencias y compilación
+node_modules/
+dist/
+
+# Entorno y secretos: nunca versionar
+.env
+.env.*
+!.env.example
+
+# Base de datos local del servidor legacy
+*.db
