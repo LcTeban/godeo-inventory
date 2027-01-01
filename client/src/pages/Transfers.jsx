@@ -142,9 +142,7 @@ useEffect(() => {
   }).length;
 
   const restaurants = [
-    { id: 'POZOBLANCO', name: 'Pozoblanco', icon: '🍽️' },
-    { id: 'FUERTEVENTURA', name: 'Fuerteventura', icon: '🏖️' },
-    { id: 'GRAN_CAPITAN', name: 'Gran Capitán', icon: '🏛️' }
+    { id: 'JAEN', name: 'Jaén', icon: '🫒' }
   ];
 
   const availableDestinations = restaurants.filter(r => r.id !== currentRestaurant);
@@ -198,11 +196,17 @@ useEffect(() => {
           <p className="text-sm text-slate-500 dark:text-gray-300 mt-1">Envía y recibe productos entre sucursales</p>
         </div>
         <button
+          disabled
+          title="Transferencias entre sedes en espera"
           onClick={() => setShowModal(true)}
           className="bg-orange-500 text-white px-5 py-2.5 rounded-xl text-sm font-medium flex items-center gap-2 hover:bg-orange-600 transition shadow-sm shadow-orange-200 ripple"
         >
           <TruckIcon className="h-4 w-4" /> Nueva Transferencia
         </button>
+      </div>
+
+      <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 text-sm text-amber-800 dark:text-amber-200">
+        🫒 Ahora solo está activa la sede de <strong>Jaén</strong>. Las transferencias entre sedes están en espera hasta que se activen las demás.
       </div>
 
       {/* KPIs rápidos */}

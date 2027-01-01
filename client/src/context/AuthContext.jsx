@@ -1,5 +1,8 @@
 import { createContext, useState, useContext, useEffect, useCallback } from 'react';
-import { apiCall } from '../services/api';
+import { apiCall, loginRequest } from '../services/api';
+
+// Sede activa única por ahora; las demás quedan en espera.
+export const ACTIVE_RESTAURANT = 'JAEN';
 
 const AuthContext = createContext();
 export const useAuth = () => useContext(AuthContext);
@@ -39,12 +42,9 @@ export const AuthProvider = ({ children }) => {
       try {
         const parsedUser = JSON.parse(userData);
         setUser(parsedUser);
-        if (parsedUser.role === 'ADMIN') {
-          const savedRestaurant = localStorage.getItem('selectedRestaurant');
-          setCurrentRestaurant(savedRestaurant || parsedUser.restaurant);
-        } else {
-          setCurrentRestaurant(parsedUser.restaurant);
-        }
+        // Solo Jaén está activa; se ignora cualquier sede guardada anterior.
+        localStorage.setItem('selectedRestaurant', ACTIVE_RESTAURANT);
+        setCurrentRestaurant(ACTIVE_RESTAURANT);
       } catch (e) {
         console.error('Error al leer sesión:', e);
         localStorage.removeItem('token');
@@ -57,20 +57,12 @@ export const AuthProvider = ({ children }) => {
   // ========== AUTENTICACIÓN ==========
   const login = async (email, password) => {
     try {
-      const users = await apiCall('users', 'GET', null, { select: '*', email: `eq.${email}` });
-      const foundUser = Array.isArray(users) ? users[0] : null;
-      if (!foundUser || foundUser.password !== password) return { success: false, error: 'Credenciales inválidas' };
-      const userData = { id: foundUser.id, email: foundUser.email, name: foundUser.name, role: foundUser.role, restaurant: foundUser.restaurant };
-      const token = btoa(JSON.stringify(userData));
+      const { token, user: userData } = await loginRequest(email, password);
       localStorage.setItem('token', token);
       localStorage.setItem('user', JSON.stringify(userData));
+      localStorage.setItem('selectedRestaurant', ACTIVE_RESTAURANT);
       setUser(userData);
-      if (userData.role === 'ADMIN') {
-        const saved = localStorage.getItem('selectedRestaurant');
-        setCurrentRestaurant(saved || userData.restaurant);
-      } else {
-        setCurrentRestaurant(userData.restaurant);
-      }
+      setCurrentRestaurant(ACTIVE_RESTAURANT);
       return { success: true };
     } catch (error) {
       return { success: false, error: error.message };
@@ -85,11 +77,10 @@ export const AuthProvider = ({ children }) => {
     setCurrentRestaurant(null);
   };
 
-  const switchRestaurant = (r) => {
-    if (user?.role === 'ADMIN') {
-      setCurrentRestaurant(r);
-      localStorage.setItem('selectedRestaurant', r);
-    }
+  // Solo hay una sede activa (Jaén); cambiar de sede no tiene efecto por ahora.
+  const switchRestaurant = () => {
+    setCurrentRestaurant(ACTIVE_RESTAURANT);
+    localStorage.setItem('selectedRestaurant', ACTIVE_RESTAURANT);
   };
 
   const showLocalNotification = (title, body, url = '/') => {
@@ -341,7 +332,7 @@ export const AuthProvider = ({ children }) => {
   // ========== DASHBOARD ==========
   const getDashboard = useCallback(async () => {
     const allProducts = await getProducts({ restaurant: null, forceRefresh: true });
-    const restaurants = ['POZOBLANCO', 'FUERTEVENTURA', 'GRAN_CAPITAN'];
+    const restaurants = [ACTIVE_RESTAURANT];
     const stats = {};
     for (const rest of restaurants) {
       const filtered = allProducts.filter(p => p.restaurant === rest);
@@ -452,9 +443,7 @@ export const AuthProvider = ({ children }) => {
   }, [apiCall, refreshProductCache]);
 
   const restaurantNames = {
-    POZOBLANCO: '🍽️ Godeo Pozoblanco',
-    FUERTEVENTURA: '🏖️ Godeo Fuerteventura',
-    GRAN_CAPITAN: '🏛️ Godeo Gran Capitán'
+    JAEN: '🫒 Godeo Jaén'
   };
 
   const value = {

@@ -174,16 +174,12 @@ const Reports = () => {
     doc.save(`reporte_inventario_${currentRestaurant}_${new Date().toISOString().split('T')[0]}.pdf`);
   };
 
-  const restaurants = ['POZOBLANCO', 'FUERTEVENTURA', 'GRAN_CAPITAN'];
+  const restaurants = ['JAEN'];
   const restaurantNames = {
-    POZOBLANCO: '🍽️ Pozoblanco',
-    FUERTEVENTURA: '🏖️ Fuerteventura',
-    GRAN_CAPITAN: '🏛️ Gran Capitán'
+    JAEN: '🫒 Jaén'
   };
   const restaurantColors = {
-    POZOBLANCO: '#f97316',
-    FUERTEVENTURA: '#3b82f6',
-    GRAN_CAPITAN: '#8b5cf6'
+    JAEN: '#16a34a'
   };
 
   // Variantes framer-motion para animaciones sutiles

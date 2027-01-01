@@ -101,9 +101,7 @@ const Dashboard = () => {
   };
 
   const restaurants = [
-    { id: 'POZOBLANCO', name: 'Pozoblanco', icon: '🍽️', color: 'from-orange-400 to-orange-600', bg: 'bg-orange-50 dark:bg-orange-900/20' },
-    { id: 'FUERTEVENTURA', name: 'Fuerteventura', icon: '🏖️', color: 'from-blue-400 to-blue-600', bg: 'bg-blue-50 dark:bg-blue-900/20' },
-    { id: 'GRAN_CAPITAN', name: 'Gran Capitán', icon: '🏛️', color: 'from-purple-400 to-purple-600', bg: 'bg-purple-50 dark:bg-purple-900/20' }
+    { id: 'JAEN', name: 'Jaén', icon: '🫒', color: 'from-green-500 to-emerald-700', bg: 'bg-green-50 dark:bg-green-900/20' }
   ];
 
   const currentRest = restaurants.find(r => r.id === currentRestaurant);

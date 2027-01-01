@@ -1,31 +1,28 @@
 # Godeo Inventory
 
-Gestión de inventario para los restaurantes Godeo (Pozoblanco, Fuerteventura y Gran Capitán): productos y categorías, movimientos de stock, transferencias entre restaurantes, solicitudes, proveedores, recetas e informes.
+Gestión de inventario para Godeo Jaén (única sede activa; Pozoblanco, Fuerteventura y Gran Capitán quedan en espera): productos y categorías, movimientos de stock, solicitudes, proveedores, recetas e informes.
 
 ## Arquitectura
 
-- `client/` — React + Vite + Tailwind, PWA. Es lo que se despliega en GitHub Pages (`.github/workflows/deploy.yml`) con base `/godeo-inventory/`. Habla directamente con la API REST de Supabase (`client/src/services/api.js`).
-- `server/` — Express + SQLite **legacy**, anterior a Supabase. No se despliega y su esquema ya no coincide con el del cliente; se mantiene solo como referencia hasta retirarlo.
+- `client/` — React + Vite + Tailwind, PWA. Se despliega en GitHub Pages (`.github/workflows/deploy.yml`) con base `/godeo-inventory/`. Habla con la API propia (`client/src/services/api.js`, configurable con `VITE_API_URL`).
+- `cloudflare/` — API en Cloudflare Workers (`worker.js`) + base de datos D1 (`schema.sql`), en el plan gratuito. Login con contraseña cifrada (PBKDF2) y sesiones JWT; permisos por rol y sede impuestos en el servidor; la sede activa es Jaén.
+- `server/` — Express + SQLite **legacy**. No se despliega; se mantiene solo como referencia hasta retirarlo.
+
+La API desplegada vive en https://godeo-inventory-api.lcteban.workers.dev (`/health` para comprobarla).
 
 ## Desarrollo local
 
 ```bash
 cd client
-cp .env.example .env   # rellena tus valores de Firebase
 npm install
 npm run dev
 ```
 
 Para compilar: `npm run build`.
 
-El servidor legacy, si se quiere probar, exige variables de entorno (sin valores por defecto en el código):
+## Seguridad
 
-```bash
-cd server
-JWT_SECRET=<secreto-largo> SEED_PASSWORD=<contraseña-inicial> npm install
-JWT_SECRET=<secreto-largo> npm start
-```
-
-## Seguridad: trabajo pendiente conocido
-
-La autenticación actual se comprueba en el navegador contra la tabla `users` y todas las peticiones a Supabase viajan como usuario anónimo, así que las políticas RLS no pueden cerrarse sin romper la app. Antes de reactivar el proyecto de Supabase hay que migrar a Supabase Auth, activar RLS por restaurante y rol, y rotar cualquier credencial que haya estado versionada. No añadas secretos ni contraseñas al repositorio: usa variables de entorno y secretos de GitHub Actions.
+- Las contraseñas se guardan cifradas y nunca se comparan en el navegador.
+- Sin sesión válida la API no devuelve datos; un empleado solo accede a su sede y el precio solo lo ve el ADMIN.
+- No añadas secretos ni contraseñas al repositorio: los secretos del Worker (`JWT_SECRET`, `SETUP_CODE`) viven en Cloudflare.
+- El antiguo proyecto de Supabase quedó abandonado; cualquier credencial que haya estado versionada debe considerarse comprometida y rotarse si se reutiliza en otro sitio.
