@@ -82,8 +82,13 @@ db.serialize(() => {
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`);
 
-  // Crear admin y empleados
-  const hash = bcrypt.hashSync('Godeo2024', 10);
+  // Crear admin y empleados solo si se define una contraseña de siembra.
+  // Nunca versionar contraseñas: usa SEED_PASSWORD en tu entorno local.
+  if (!process.env.SEED_PASSWORD) {
+    console.warn('⚠️  SEED_PASSWORD no definida: no se crean usuarios de prueba');
+    return;
+  }
+  const hash = bcrypt.hashSync(process.env.SEED_PASSWORD, 10);
   db.run(`INSERT OR IGNORE INTO users (email, password, name, role, restaurant) 
            VALUES ('admin@godeo.com', ?, 'Administrador', 'ADMIN', 'POZOBLANCO')`, [hash]);
   db.run(`INSERT OR IGNORE INTO users (email, password, name, role, restaurant) 

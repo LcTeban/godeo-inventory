@@ -64,7 +64,7 @@ const Login = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-3 bg-slate-50 dark:bg-gray-800 border border-slate-200 dark:border-gray-600 rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-gray-400 focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 dark:focus:border-orange-400 focus:bg-white dark:focus:bg-gray-700 outline-none transition-all"
-              placeholder="admin@godeo.com"
+              placeholder="tu@email.com"
               required
             />
           </div>
@@ -92,20 +92,6 @@ const Login = () => {
           </button>
         </form>
 
-        {/* Credenciales de prueba */}
-        <div className="mt-6 p-4 bg-slate-50 dark:bg-gray-800/50 rounded-xl">
-          <p className="text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">Credenciales de prueba:</p>
-          <div className="space-y-1">
-            <p className="text-xs text-slate-500 dark:text-gray-300 flex items-center gap-1.5">
-              <span className="w-5 h-5 bg-slate-200 dark:bg-gray-600 rounded-full flex items-center justify-center text-[10px]">📧</span>
-              admin@godeo.com
-            </p>
-            <p className="text-xs text-slate-500 dark:text-gray-300 flex items-center gap-1.5">
-              <span className="w-5 h-5 bg-slate-200 dark:bg-gray-600 rounded-full flex items-center justify-center text-[10px]">🔑</span>
-              Godeo2024
-            </p>
-          </div>
-        </div>
       </motion.div>
     </div>
   );
